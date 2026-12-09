@@ -11,6 +11,10 @@ Author: **Khalid Mostafiq Mahim**
 
 > **Repository scope:** This checkout is a portfolio evidence and documentation snapshot. It does not include the n8n workflow exports or SQL implementation artifacts, so it cannot independently rebuild or reproduce the live-tested system. Historical integration results below are preserved as reported; live tests have not been rerun as part of this documentation update.
 
+## Current project status
+
+**Archived historical portfolio build.** The original n8n Cloud trial has ended. Access to the original Supabase project is unconfirmed. No active deployment or live webhook is claimed, and no request should be sent to an old or unknown webhook URL. The n8n workflow JSON exports and SQL implementation artifacts are absent from this checkout. Historical integration evidence is preserved; current offline repository validation is possible using the checks below. A future redeployment requires recovering or rebuilding those implementation artifacts, configuring fresh credentials and services, and performing new integration and security testing. Historical results are not proof of a current deployment.
+
 ---
 
 ## The problem
@@ -85,6 +89,7 @@ n8n Cloud trial, Supabase Postgres with pgvector, Groq (`openai/gpt-oss-120b`), 
 ```
 PropLead-Concierge/
 ├── README.md
+├── PROJECT_STATUS.md
 ├── MASTER_CASE_STUDY.md
 ├── SETUP_GUIDE.md
 ├── TROUBLESHOOTING_GUIDE.md
@@ -92,19 +97,20 @@ PropLead-Concierge/
 ├── architecture.md / architecture.mmd / architecture.png / architecture.svg
 ├── data_contracts.md / database_design.md / test_plan.md / test_results.md
 ├── proplead_tests.py / labeled_leads_london.json / historical results_*.csv
-├── SETUP_GUIDE.md / TROUBLESHOOTING_GUIDE.md / SECURITY_NOTES.md
+├── scripts/ (offline documentation and artifact validators)
+├── tests/ (offline automated tests)
 └── other project notes and historical portfolio assets
 ```
 
-The n8n workflow exports, SQL schema/functions/seeds, `.env.example`, and `tests/` and `database/` directories are **not included** in this checkout. Setup instructions describe the historical project and require those implementation artifacts separately; they are not a turnkey rebuild procedure for this repository.
+The n8n workflow exports, SQL schema/functions/seeds, `.env.example`, and `database/` implementation directory are **not included** in this checkout. The `tests/` directory contains offline repository tests; these do not reproduce the historical n8n and Supabase integrations. Setup instructions describe the historical project and require those implementation artifacts separately; they are not a turnkey rebuild procedure for this repository.
 
-## Quick start
+## Inspect and validate this archive
 
 This checkout is not a runnable deployment package. To inspect and validate the committed portfolio artifacts locally:
 
-- Read the historical setup and system notes in [SETUP_GUIDE.md](SETUP_GUIDE.md) and [architecture.md](architecture.md).
-- Run `python3 scripts/check_docs.py`, `python3 scripts/validate_artifacts.py`, and `PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s tests` for offline checks without creating Python bytecode caches.
-- Treat the webhook runner as a live integration tool; it requires a separately deployed service and can change its data. See [SETUP_GUIDE.md](SETUP_GUIDE.md) before use.
+- Read the archived setup reference and system notes in [SETUP_GUIDE.md](SETUP_GUIDE.md) and [architecture.md](architecture.md).
+- Run `PYTHONDONTWRITEBYTECODE=1 python3 scripts/check_docs.py`, `PYTHONDONTWRITEBYTECODE=1 python3 scripts/validate_artifacts.py`, and `PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s tests -v` for offline checks without creating Python bytecode caches. These checks do not reproduce the historical integrations.
+- Do not use the historical webhook test runner without first rebuilding and verifying a disposable deployment and reviewing the archived setup guide.
 
 ## Demo video
 
@@ -126,9 +132,9 @@ English-only timeline rules. The reply guard blocks invented facts and first-per
 
 See [TROUBLESHOOTING_GUIDE.md](TROUBLESHOOTING_GUIDE.md).
 
-## Production path
+## Historical evidence and its limits
 
-Import the four JSON files into a self-hosted n8n Community Edition and keep Supabase (or any Postgres with pgvector). Self-hosting has not been tested yet. Paid LLM capacity may be needed for reliability.
+The November 2026 live integration runs, deviations, untested scenarios, and version caveats are documented in [test_results.md](test_results.md). The final London labeled runs scored 20/20 after scoring caps were tuned against the same 20 leads; this is not independent holdout validation. E09 and E10 were tested on v1.0 and were not rerun on v1.1. Malformed JSON returned 422 instead of the expected 400, and wrong or missing webhook tokens returned 403 instead of the expected 401. Telegram unavailability, Mistral failure, the WF-B no-activity template path, and the WF-B scheduled trigger were not tested. These are historical results, not newly run checks.
 
 ## License
 

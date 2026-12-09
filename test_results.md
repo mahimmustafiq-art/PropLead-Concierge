@@ -3,6 +3,16 @@ Expected and Observed are kept separate. Evidence = pasted run output, DB rows o
 
 These are historical live-integration results. They have not been rerun for the current documentation update. This checkout does not include the workflow exports or SQL implementation artifacts needed to reproduce the full system.
 
+## Evidence categories
+
+**A. Historical live integration tests (November 2026).** The detailed results below came from the original n8n Cloud trial, principally 2–5 November 2026. The original trial has ended; these results are historical evidence, not current service health or a reproducible deployment claim.
+
+**B. Current offline repository validation.** This documentation update runs the repository link checker, artifact validator, offline Python unit tests, and `git diff --check`. These inspect the current checkout only; they do not exercise n8n, Supabase, model providers, Telegram, or reproduce historical integrations. Outcomes are reported separately in the change summary, not added as historical test results.
+
+**C. Tests not performed.** Telegram unavailability, Mistral/embedding failure, the WF-B no-activity template path, and the WF-B scheduled trigger were not tested. The WF-B schedule was kept inactive. No independent holdout validation was performed.
+
+**D. Known deviations and limitations.** Malformed JSON returned HTTP 422 where 400 was expected. Wrong or missing webhook tokens returned HTTP 403 where 401 was expected. E09 (LLM failure/fallback) and E10 (database unavailable) were tested on v1.0 only and were not rerun on v1.1. London Runs 2–4 reached 20/20 only after scoring caps were tuned using the same 20 leads; this is not independent holdout validation. See the detailed case tables and caveats below.
+
 ## 1. Labeled London leads
 | Run | Workflow version | Agreement | Verdict |
 |---|---|---|---|

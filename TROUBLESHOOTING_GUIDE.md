@@ -1,6 +1,6 @@
-# Troubleshooting Guide
+# Archived Historical Troubleshooting Reference
 
-This guide records behavior observed in the historical integration environment. Workflow exports and SQL implementation files are not included in this checkout, so the database and n8n steps below require those artifacts and a separately configured environment. No live tests have been rerun for this update.
+This guide records behavior observed in the historical integration environment. The n8n Cloud trial has ended, Supabase project access is unconfirmed, and this checkout does not contain the workflow exports or SQL implementation files. No live tests have been rerun for this update. The steps below are historical diagnostic notes only; do not contact an old or unknown webhook, activate a workflow, or run SQL against a project unless it has been freshly rebuilt and reviewed. See [PROJECT_STATUS.md](PROJECT_STATUS.md) before planning a rebuild.
 
 Find your symptom, check the likely cause, apply the fix. Most checks use the SQL Editor in Supabase or the **Executions** tab in n8n. Never paste real keys or tokens into chats, tickets or screenshots.
 

@@ -1,4 +1,6 @@
-# PropLead Concierge - Architecture (v1.1)
+# PropLead Concierge - Historical Architecture (v1.1)
+
+This narrative describes the implementation as historically built and tested. The original n8n Cloud trial has ended, access to the original Supabase project is unconfirmed, and the workflow exports and SQL implementation artifacts are absent from this checkout. Node wiring, database schema, policies, and deployed configuration cannot be independently inspected or verified here. Historical test evidence and its limits are in [test_results.md](test_results.md).
 
 Fictional agency: Harbor & Pine Realty. Demo city: London. Portability test: Manchester (verified, see test_results.md).
 All agency-specific data (name, city, currency, areas, hours, thresholds, model IDs) is read from `agency_config` at runtime. No city, currency or agency name is hardcoded in workflow nodes or prompts.
@@ -38,8 +40,8 @@ DECISION (documented deviation from "retry once"): a separate Groq retry does no
 ## Reply safety
 Reply model sees only the delimited lead message, matched DB properties and retrieved KB text. A Code-node guard rejects replies containing numbers or property refs not in the allowed facts, promise words, viewing-promise phrases ("I'll arrange/book/confirm a viewing"), or more than 120 words; a template reply is used instead.
 
-## Security
-Header Auth on webhook; service credentials only in n8n; RLS enabled with no public policies; logs hold lead_id, never raw email/phone/message; Telegram alerts have no contact data; bounded timeouts, no loops, WF-C cannot trigger itself.
+## Security (historical implementation description)
+The historical implementation was described as using Header Auth on the webhook; service credentials only in n8n; RLS enabled with no public policies; logs holding lead_id rather than raw email/phone/message; Telegram alerts without contact data; bounded timeouts, no loops, and WF-C configured not to trigger itself. Since the workflow exports and SQL implementation are absent, these controls and policies have not been independently inspected in this checkout. See [SECURITY_NOTES.md](SECURITY_NOTES.md).
 
 ## Failure behaviour
 | Failure | Behaviour | Evidence |

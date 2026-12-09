@@ -1,6 +1,8 @@
-# Setup Guide
+# Archived Historical Setup Reference
 
-This guide records the historical setup process. **This checkout cannot rebuild the system by itself:** it does not include the workflow exports, SQL implementation files, `.env.example`, or the `database/` directory referenced below. Obtain the implementation artifacts separately before following the integration steps. Live tests have not been rerun for this documentation update. **Never paste real keys into any file in this repository or into a chat.** Enter them only inside n8n Credentials.
+> **Do not treat this as an executable deployment guide.** It records how the November 2026 trial environment was configured. The original n8n Cloud trial has ended, access to the original Supabase project is unconfirmed, and this checkout lacks the workflow JSON exports and SQL implementation files (as well as `.env.example` and the referenced `database/` directory). Do not send requests to an old or unknown webhook. Historical tests have not been rerun. A future deployment requires recovering or rebuilding those artifacts, creating fresh service projects and credentials, and conducting new integration and security testing. **Never paste real keys into any file in this repository or into a chat.**
+
+The instructions below are retained as historical context only. They refer to missing files and a prior environment; steps that activate workflows or send requests are not usable until a rebuild has been independently reviewed.
 
 The original setup was estimated at 60 to 90 minutes; that estimate does not include the separately required artifacts or current provider setup time.
 
@@ -80,13 +82,13 @@ If a provider has retired a model, update `agency_config.settings.llm` in the da
 2. Check in Supabase: `select count(*) filter (where embedding is not null) from kb_documents;` should equal 17.
 3. Running WF-D again should report "no pending docs".
 
-## Step 8. Activate
+## Historical Step 8. Activate (do not use without a reviewed rebuild)
 
 1. Activate (publish) **WF-C** and **WF-A**.
 2. Leave **WF-B** inactive. You can run it manually with **Execute workflow**.
 3. Open the Webhook node in WF-A and copy the **Production URL** (it contains `/webhook/`, not `/webhook-test/`).
 
-## Step 9. Send a test enquiry
+## Historical Step 9. Send a test enquiry (do not send to an old or unknown endpoint)
 
 **Live operation:** this request writes a lead and a HOT result may send a Telegram alert. Use a disposable test deployment and synthetic data only. Do not run it against production or real customer data.
 
@@ -111,9 +113,9 @@ python3 scripts/validate_artifacts.py
 PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s tests
 ```
 
-## Step 10. Run live webhook integration tests (optional)
+## Historical Step 10. Live webhook integration tests (not a current instruction)
 
-**These tests send requests to the configured webhook. They can create or update lead records and may trigger Telegram alerts.** Do not point them at a production system or real customer data. The current checkout includes only historical test data and the runner; it does not include the workflow or database artifacts needed to create the service.
+The historical runner sends requests that can create or update records and may trigger Telegram alerts. **Do not run it against an old or unknown endpoint.** A future run requires a newly rebuilt, reviewed, disposable environment. The current checkout does not include the workflow or database artifacts needed to create that service.
 
 ```bash
 export WEBHOOK_URL="YOUR_PRODUCTION_WEBHOOK_URL"
@@ -133,9 +135,9 @@ The runner writes each new result to a uniquely named CSV using exclusive file c
 4. Send a Manchester-style enquiry. No workflow edit is needed.
 5. To return to London, run `database/seed_london.sql` and WF-D again.
 
-## Self-hosting (not yet tested)
+## Future rebuild requirements
 
-The workflows use standard n8n nodes. Importing them into a self-hosted n8n Community Edition should work, but this has not been tested. Re-create the credentials and re-check each node after import.
+Recover or rebuild and review all four workflow exports and the SQL schema, functions, seeds, and supporting queries; configure fresh n8n, database, model-provider, and Telegram credentials; verify current provider/model behavior; inspect access policies and data handling; then run new integration and security tests on a disposable environment. Self-hosting and independent reproducibility have not been demonstrated.
 
 ## Before you publish your own copy
 
