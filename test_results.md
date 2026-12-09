@@ -1,5 +1,7 @@
-# Test Results (real runs, 2–5 Nov 2026, n8n Cloud trial)
+# Test Results (historical real runs, 2–5 Nov 2026, n8n Cloud trial)
 Expected and Observed are kept separate. Evidence = pasted run output, DB rows or Telegram screenshots held by the project owner.
+
+These are historical live-integration results. They have not been rerun for the current documentation update. This checkout does not include the workflow exports or SQL implementation artifacts needed to reproduce the full system.
 
 ## 1. Labeled London leads
 | Run | Workflow version | Agreement | Verdict |
@@ -9,7 +11,7 @@ Expected and Observed are kept separate. Evidence = pasted run output, DB rows o
 | 3 | WF-A v1.1 (stronger reply guard, hyphen normalisation), after clean reset, 2-5 Nov 2026 (exact day not recorded) | 20/20 = 100%, no duplicates (all 20 new lead_ids) | PASS (same 20 leads, still tuned) |
 | 4 | WF-A v1.1 + hyphen and apostrophe normalisation, clean reset (reset query returned 0), 5 Nov 2026 | 20/20 = 100%, no duplicates (20 new lead_ids) | PASS (same 20 leads, still tuned) |
 
-CSV evidence in `tests/`: `results_labeled.csv` is Run 4 and `results_edge.csv` is the v1.1 edge re-run. Both were transcribed from the runner's console output (same columns the runner saves; edge bodies are cut at 200 characters by the runner).
+CSV evidence at repository root: `results_labeled.csv` is Run 4 and `results_edge.csv` is the v1.1 edge re-run. Both were transcribed from the runner's console output (same columns the runner saves; edge bodies are cut at 200 characters by the runner).
 
 An earlier v1.1 attempt scored 0/20 because the 20 test leads were not deleted first, so every request was treated as a duplicate. That run is invalid and discarded.
 
@@ -38,7 +40,7 @@ Run 2 DB scores: HOT leads 93-95; L10 rules 43 + LLM 30 = 73 -> capped 69 (WARM)
 Limitation: the timeline rules only recognise English words, so the Spanish "esta semana" lead scored WARM 69, not HOT.
 
 ## 2b. Edge cases re-run on WF-A v1.1 (2-5 Nov 2026, exact day not recorded; after labeled run 3)
-Expected and observed kept separate. Observed = runner output (`tests/results_edge.csv`) plus one DB query on the new rows.
+Expected and observed kept separate. Observed = runner output (`results_edge.csv`) plus one DB query on the new rows.
 | # | Expected | Observed | Verdict |
 |---|---|---|---|
 | E01 | 200, duplicate:true, no new row | 200, `duplicate:true`, same lead_id as L01 (`72f4f1b7`). DB `interaction_count` for that lead was not shown in this run's query | PASS (response); DB count shown earlier on v1.0 |

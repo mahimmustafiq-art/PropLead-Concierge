@@ -69,7 +69,7 @@ Injection-flagged leads skip all AI calls. Out-of-area leads get a polite templa
 
 ## 7. What I built
 
-I designed the architecture and wrote everything in the repository: the database schema and functions, the synthetic data sets and knowledge-base documents, four n8n workflows, the scoring rules, the reply guard, the test runner, the labeled test set and the documentation.
+I designed the architecture and authored the system implementation, including the database schema and functions, synthetic data sets and knowledge-base documents, four n8n workflows, scoring rules, reply guard, test runner, labeled test set and documentation. **This current portfolio checkout is a reduced evidence snapshot:** it includes the test runner, labeled set, historical results and documentation, but not the workflow exports or SQL implementation artifacts. Those omitted artifacts cannot be rebuilt or independently verified from this checkout.
 
 | Component | Detail |
 |---|---|

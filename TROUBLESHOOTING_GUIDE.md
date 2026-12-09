@@ -1,5 +1,7 @@
 # Troubleshooting Guide
 
+This guide records behavior observed in the historical integration environment. Workflow exports and SQL implementation files are not included in this checkout, so the database and n8n steps below require those artifacts and a separately configured environment. No live tests have been rerun for this update.
+
 Find your symptom, check the likely cause, apply the fix. Most checks use the SQL Editor in Supabase or the **Executions** tab in n8n. Never paste real keys or tokens into chats, tickets or screenshots.
 
 ## 1. Webhook responses
@@ -8,7 +10,7 @@ Find your symptom, check the likely cause, apply the fix. Most checks use the SQ
 |---|---|---|
 | HTTP **403** `Authorization data is wrong!` | Wrong or missing token, or the header name does not match the credential | Use the exact header name and value from the `Webhook Header Auth` credential. n8n answers this before the workflow starts, so there is no log row. |
 | HTTP **404** `webhook ... is not registered` | WF-A is not published, or you used the test URL | Publish WF-A and use the **Production URL** (contains `/webhook/`, not `/webhook-test/`). Re-publish after changing credentials. |
-| HTTP **422** `Failed to parse request body` | The request body is not valid JSON | Fix the JSON. n8n rejects it before the workflow starts, so there is no log row. |
+| HTTP **422** `Failed to parse request body` | The request body is not valid JSON | This is the observed n8n response (the earlier 400 expectation was not observed). Fix the JSON. n8n rejects it before the workflow starts, so there is no log row. |
 | HTTP **422** `status: rejected` with `SPAM` or `INVALID` | The enquiry failed the rules (too many links, spam phrase, no valid email or phone, name or message length) | Expected behaviour. The `reason` field tells you which rule fired. |
 | HTTP **503** `service_unavailable` | The database could not be reached when loading configuration or saving the lead | Check the Supabase project is not paused and the `Postgres account` credential is correct. WF-C should have sent a Telegram alert. |
 | Very slow first request (about 7 to 12 seconds in testing) | A cold start after idle time | Send one warm-up request. Later requests usually took about 1.5 to 6 seconds. |

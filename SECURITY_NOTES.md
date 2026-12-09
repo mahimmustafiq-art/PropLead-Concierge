@@ -17,11 +17,11 @@ All demonstration data is synthetic: a fictional agency, invented people, `examp
 | Telegram chat id | Database setting and WF-C node `Alert Config` | **Placeholder only** (`REPLACE_WITH_TELEGRAM_CHAT_ID`) |
 | Instance URL and webhook URL | Your own n8n account | No |
 
-`.env.example` contains placeholders only. The workflows do not read `.env` at runtime.
+The historical project used `.env.example` as a placeholder reference; that file is not included in this checkout. The historical workflows did not read `.env` at runtime. Workflow exports are also absent here, so these implementation details describe the historical project rather than inspectable files in this snapshot.
 
 ## 2b. What was removed from the workflow exports
 
-Credential blocks on every node, the stored chat id in WF-C, the error-workflow link, the instance id and version metadata. The workflows are exported inactive.
+The historical publication process removed credential blocks on every node, the stored chat id in WF-C, the error-workflow link, the instance id and version metadata, and exported workflows inactive. Workflow exports are not included in this checkout, so their contents and sanitization cannot be verified here.
 
 ## 3. Controls implemented
 

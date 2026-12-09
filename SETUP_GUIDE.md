@@ -1,21 +1,21 @@
 # Setup Guide
 
-This guide rebuilds PropLead Concierge from the files in this repository. It assumes you are a beginner. Everything uses free accounts. **Never paste real keys into any file in this repository or into a chat.** Enter them only inside n8n Credentials.
+This guide records the historical setup process. **This checkout cannot rebuild the system by itself:** it does not include the workflow exports, SQL implementation files, `.env.example`, or the `database/` directory referenced below. Obtain the implementation artifacts separately before following the integration steps. Live tests have not been rerun for this documentation update. **Never paste real keys into any file in this repository or into a chat.** Enter them only inside n8n Credentials.
 
-Estimated time: 60 to 90 minutes.
+The original setup was estimated at 60 to 90 minutes; that estimate does not include the separately required artifacts or current provider setup time.
 
 ## What you need
 
 | Service | Used for | Free option |
 |---|---|---|
-| n8n (Cloud trial or self-hosted) | Runs the four workflows | n8n Cloud trial (14 days, 1000 executions at the time of the original build) |
-| Supabase | Postgres database and pgvector | Free project (pauses after about 7 days without activity) |
-| Groq | Primary AI model | Free tier |
-| OpenRouter | Backup AI model | Free models |
-| Mistral AI | Embeddings | Free/experiment tier |
-| Telegram | Alerts | Bot API is free |
+| n8n (Cloud trial or self-hosted) | Runs the four workflows | Historical trial: 14 days and 1000 executions at original build time |
+| Supabase | Postgres database and pgvector | Historical free-project behavior; current terms may differ |
+| Groq | Primary AI model | Historical free-tier use; current terms may differ |
+| OpenRouter | Backup AI model | Historical free-model use; availability changes |
+| Mistral AI | Embeddings | Historical free/experiment-tier use; current terms may differ |
+| Telegram | Alerts | Historical use of Bot API; check current terms |
 
-Free quotas and model IDs change. Check current limits in each service console before you start. A model used in this project was retired during the build, so confirm the IDs in step 5.
+These are historical provider details, not current availability or quota promises. Limits and model IDs change; check provider consoles before a new deployment. A model used in this project was retired during the build, so confirm the IDs in step 5.
 
 ## Step 1. Create the database
 
@@ -88,6 +88,8 @@ If a provider has retired a model, update `agency_config.settings.llm` in the da
 
 ## Step 9. Send a test enquiry
 
+**Live operation:** this request writes a lead and a HOT result may send a Telegram alert. Use a disposable test deployment and synthetic data only. Do not run it against production or real customer data.
+
 Replace the two placeholders (the header name must match step 4):
 
 ```bash
@@ -99,17 +101,29 @@ curl -i -X POST "YOUR_PRODUCTION_WEBHOOK_URL" \
 
 Expected: HTTP 200 with `"status": "accepted"`, a category, `"duplicate": false` and a `reply`. A HOT result also sends a Telegram alert. Sending the same email again returns `"duplicate": true`.
 
-## Step 10. Run the test suite (optional)
+## Offline validation in this checkout
+
+These checks do not contact services, write evidence files, or require credentials:
+
+```bash
+python3 scripts/check_docs.py
+python3 scripts/validate_artifacts.py
+PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s tests
+```
+
+## Step 10. Run live webhook integration tests (optional)
+
+**These tests send requests to the configured webhook. They can create or update lead records and may trigger Telegram alerts.** Do not point them at a production system or real customer data. The current checkout includes only historical test data and the runner; it does not include the workflow or database artifacts needed to create the service.
 
 ```bash
 export WEBHOOK_URL="YOUR_PRODUCTION_WEBHOOK_URL"
 export PROPLEAD_HEADER="X-API-Key"
 export PROPLEAD_TOKEN="YOUR_WEBHOOK_TOKEN"
-python3 tests/proplead_tests.py labeled      # 20 London leads
-python3 tests/proplead_tests.py edge         # edge cases
+python3 proplead_tests.py labeled            # 20 London leads
+python3 proplead_tests.py edge               # edge cases
 ```
 
-Before running `labeled` again, delete earlier test leads with `database/reset_test_leads.sql`. If you do not, every lead is treated as a duplicate and the result will be wrong. The expected labels were tuned on these 20 leads, so a high score here is not an independent measure.
+The runner writes each new result to a uniquely named CSV using exclusive file creation, leaving committed historical evidence untouched. Repeated labeled runs may be treated as duplicates unless the test database is reset; reset SQL is not included in this checkout. The expected labels were tuned on these 20 leads, so a high score here is not an independent measure. No live tests were run for this update.
 
 ## Step 11. Try a second agency (optional)
 
