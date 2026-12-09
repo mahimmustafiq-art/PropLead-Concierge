@@ -2,13 +2,13 @@
 
 **Project:** AI lead qualification, property matching and escalation for a real-estate agency
 **Author:** Khalid Mostafiq Mahim, AI automation developer
-**Status:** Self-initiated portfolio project, built and tested on an n8n Cloud trial. All data is synthetic.
+**Status:** Self-initiated historical portfolio project, built and integration-tested in November 2026 on an n8n Cloud trial. The trial has ended; no current deployment is claimed. All data is synthetic.
 
 ---
 
 ## 1. Honest framing
 
-PropLead Concierge is a project I designed and built myself to demonstrate AI workflow automation. There was no client, no budget and no production deployment. The agency (Harbor & Pine Realty), its properties, its policy documents and every test lead are fictional. The system ran on an n8n Cloud trial and free tiers of the supporting services. Every result in this document comes from my own tests, and each number is shown with its limits.
+PropLead Concierge is a project I designed and built myself to demonstrate AI workflow automation. There was no client, no budget and no production deployment. The agency (Harbor & Pine Realty), its properties, its policy documents and every test lead are fictional. The system ran on an n8n Cloud trial and free tiers of the supporting services; the trial has ended, and access to the original Supabase project is unconfirmed. No active deployment or live webhook is claimed. Every result in this document comes from historical tests, and each number is shown with its limits. This checkout omits the workflow exports and SQL implementation artifacts, so those historical implementation details cannot be independently inspected here.
 
 ## 2. The business problem
 
@@ -69,7 +69,7 @@ Injection-flagged leads skip all AI calls. Out-of-area leads get a polite templa
 
 ## 7. What I built
 
-I designed the architecture and wrote everything in the repository: the database schema and functions, the synthetic data sets and knowledge-base documents, four n8n workflows, the scoring rules, the reply guard, the test runner, the labeled test set and the documentation.
+I designed the architecture and authored the system implementation, including the database schema and functions, synthetic data sets and knowledge-base documents, four n8n workflows, scoring rules, reply guard, test runner, labeled test set and documentation. **This current portfolio checkout is a reduced evidence snapshot:** it includes the test runner, labeled set, historical results and documentation, but not the workflow exports or SQL implementation artifacts. Those omitted artifacts cannot be rebuilt or independently verified from this checkout.
 
 | Component | Detail |
 |---|---|
@@ -82,7 +82,7 @@ I designed the architecture and wrote everything in the repository: the database
 
 ## 8. Testing and results
 
-All results are from real runs on the n8n Cloud trial (2 to 5 November 2026). Full evidence: `docs/test_results.md`.
+All results are historical runs on the n8n Cloud trial (2 to 5 November 2026); they have not been rerun for this documentation update. Full evidence: [test_results.md](test_results.md).
 
 **Labeled set (7 HOT, 7 WARM, 6 COLD).** Run 1 scored 16/20 (80%), which missed the 85% target: three WARM leads came out HOT and one COLD lead came out WARM. After the two caps, Runs 2, 3 and 4 each scored 20/20. **Caveat:** the caps were designed after seeing Run 1 on the same 20 leads, so 20/20 is a tuned result and not an independent test. Run 4 is the final run (all 20 leads received new lead ids, none was treated as a duplicate).
 

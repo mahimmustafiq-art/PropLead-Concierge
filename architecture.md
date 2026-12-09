@@ -1,4 +1,6 @@
-# PropLead Concierge - Architecture (v1.1)
+# PropLead Concierge - Historical Architecture (v1.1)
+
+This narrative describes the implementation as historically built and tested. The original n8n Cloud trial has ended, access to the original Supabase project is unconfirmed, and the workflow exports and SQL implementation artifacts are absent from this checkout. Node wiring, database schema, policies, and deployed configuration cannot be independently inspected or verified here. Historical test evidence and its limits are in [test_results.md](test_results.md).
 
 Fictional agency: Harbor & Pine Realty. Demo city: London. Portability test: Manchester (verified, see test_results.md).
 All agency-specific data (name, city, currency, areas, hours, thresholds, model IDs) is read from `agency_config` at runtime. No city, currency or agency name is hardcoded in workflow nodes or prompts.
@@ -16,40 +18,11 @@ All agency-specific data (name, city, currency, areas, hours, thresholds, model 
 Gemini is not used anywhere.
 
 ## Diagram
-```mermaid
-flowchart TD
-  C[Client POST + header token] --> W[WF-A Webhook Header Auth]
-  W -->|bad token| R403[n8n rejects: 403]
-  W --> CFG[Load agency_config]
-  CFG --> V[Validate + normalize]
-  V -->|DB down| R503[503 + Stop And Error -> WF-C]
-  V -->|INVALID / SPAM| REJ[422 + run_log REJECTED]
-  V --> D[RPC upsert_lead_dedup]
-  D -->|duplicate| DUP[200 duplicate, 0 AI calls, run_log DUPLICATE]
-  D -->|new| PM[RPC match_properties, available only, max 3]
-  PM --> AI{injection suspected?}
-  AI -->|yes| SC
-  AI -->|no| EMB[Mistral embed query - call 1]
-  EMB -->|fail| NORAG[rag_status UNAVAILABLE]
-  EMB --> KB[RPC match_kb]
-  KB --> LLM[Groq - call 2]
-  NORAG --> LLM
-  LLM -->|fail or invalid JSON| OR[OpenRouter - call 3]
-  LLM --> SC[Hybrid score + caps + reply guard]
-  OR --> SC
-  OR -->|fail| SC
-  SC --> UPD[Update lead] --> RESP[200 accepted + reply]
-  RESP --> RT{HOT?}
-  RT -->|yes| TG[Telegram alert] --> LOG[run_log]
-  RT -->|no| LOG
-  W -. any failure .-> WFC[WF-C Error Trigger -> Telegram + error_log]
-  B[WF-B 08:00 or manual] --> DG[digest_stats + warm + stale + keep-alive -> Groq/OpenRouter summary -> Telegram]
-  K[WF-D manual] --> ING[kb_pending -> Mistral batch embed -> kb_save_embedding]
-```
+The single editable diagram source is [architecture.mmd](architecture.mmd). The PNG and SVG in the repository are static illustrations and are not generated from that source; they may not reflect every later documentation change.
 
 ## Workflows
 - **WF-A Intake Pipeline** (webhook, 34 nodes): auth -> config -> validate/normalize -> atomic dedupe -> property match -> embed -> KB search -> LLM -> hybrid score -> reply guard -> store -> respond -> HOT alert -> run_log.
-- **WF-B Daily Digest** (schedule + manual): 24h category counts (SPAM/INVALID from run_log), WARM list, stale HOT/WARM leads, keep-alive, short AI summary with template fallback, Telegram.
+- **WF-B Daily Digest** (schedule + manual): 24h category counts (SPAM/INVALID from run_log), WARM list, stale HOT/WARM leads, keep-alive, short AI summary with template fallback, Telegram. The README and case study report 20 nodes; the export is not present here to verify that count.
 - **WF-C Global Error Handler**: Error Trigger -> sanitize (emails, phones, tokens scrubbed) -> Telegram -> error_log. Skips itself.
 - **WF-D KB Ingestion** (manual): pending docs by content hash -> one Mistral batch call per 8 docs -> save embedding.
 
@@ -67,8 +40,8 @@ DECISION (documented deviation from "retry once"): a separate Groq retry does no
 ## Reply safety
 Reply model sees only the delimited lead message, matched DB properties and retrieved KB text. A Code-node guard rejects replies containing numbers or property refs not in the allowed facts, promise words, viewing-promise phrases ("I'll arrange/book/confirm a viewing"), or more than 120 words; a template reply is used instead.
 
-## Security
-Header Auth on webhook; service credentials only in n8n; RLS enabled with no public policies; logs hold lead_id, never raw email/phone/message; Telegram alerts have no contact data; bounded timeouts, no loops, WF-C cannot trigger itself.
+## Security (historical implementation description)
+The historical implementation was described as using Header Auth on the webhook; service credentials only in n8n; RLS enabled with no public policies; logs holding lead_id rather than raw email/phone/message; Telegram alerts without contact data; bounded timeouts, no loops, and WF-C configured not to trigger itself. Since the workflow exports and SQL implementation are absent, these controls and policies have not been independently inspected in this checkout. See [SECURITY_NOTES.md](SECURITY_NOTES.md).
 
 ## Failure behaviour
 | Failure | Behaviour | Evidence |

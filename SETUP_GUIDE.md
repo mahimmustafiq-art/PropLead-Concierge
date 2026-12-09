@@ -1,21 +1,23 @@
-# Setup Guide
+# Archived Historical Setup Reference
 
-This guide rebuilds PropLead Concierge from the files in this repository. It assumes you are a beginner. Everything uses free accounts. **Never paste real keys into any file in this repository or into a chat.** Enter them only inside n8n Credentials.
+> **Do not treat this as an executable deployment guide.** It records how the November 2026 trial environment was configured. The original n8n Cloud trial has ended, access to the original Supabase project is unconfirmed, and this checkout lacks the workflow JSON exports and SQL implementation files (as well as `.env.example` and the referenced `database/` directory). Do not send requests to an old or unknown webhook. Historical tests have not been rerun. A future deployment requires recovering or rebuilding those artifacts, creating fresh service projects and credentials, and conducting new integration and security testing. **Never paste real keys into any file in this repository or into a chat.**
 
-Estimated time: 60 to 90 minutes.
+The instructions below are retained as historical context only. They refer to missing files and a prior environment; steps that activate workflows or send requests are not usable until a rebuild has been independently reviewed.
+
+The original setup was estimated at 60 to 90 minutes; that estimate does not include the separately required artifacts or current provider setup time.
 
 ## What you need
 
 | Service | Used for | Free option |
 |---|---|---|
-| n8n (Cloud trial or self-hosted) | Runs the four workflows | n8n Cloud trial (14 days, 1000 executions at the time of the original build) |
-| Supabase | Postgres database and pgvector | Free project (pauses after about 7 days without activity) |
-| Groq | Primary AI model | Free tier |
-| OpenRouter | Backup AI model | Free models |
-| Mistral AI | Embeddings | Free/experiment tier |
-| Telegram | Alerts | Bot API is free |
+| n8n (Cloud trial or self-hosted) | Runs the four workflows | Historical trial: 14 days and 1000 executions at original build time |
+| Supabase | Postgres database and pgvector | Historical free-project behavior; current terms may differ |
+| Groq | Primary AI model | Historical free-tier use; current terms may differ |
+| OpenRouter | Backup AI model | Historical free-model use; availability changes |
+| Mistral AI | Embeddings | Historical free/experiment-tier use; current terms may differ |
+| Telegram | Alerts | Historical use of Bot API; check current terms |
 
-Free quotas and model IDs change. Check current limits in each service console before you start. A model used in this project was retired during the build, so confirm the IDs in step 5.
+These are historical provider details, not current availability or quota promises. Limits and model IDs change; check provider consoles before a new deployment. A model used in this project was retired during the build, so confirm the IDs in step 5.
 
 ## Step 1. Create the database
 
@@ -80,13 +82,15 @@ If a provider has retired a model, update `agency_config.settings.llm` in the da
 2. Check in Supabase: `select count(*) filter (where embedding is not null) from kb_documents;` should equal 17.
 3. Running WF-D again should report "no pending docs".
 
-## Step 8. Activate
+## Historical Step 8. Activate (do not use without a reviewed rebuild)
 
 1. Activate (publish) **WF-C** and **WF-A**.
 2. Leave **WF-B** inactive. You can run it manually with **Execute workflow**.
 3. Open the Webhook node in WF-A and copy the **Production URL** (it contains `/webhook/`, not `/webhook-test/`).
 
-## Step 9. Send a test enquiry
+## Historical Step 9. Send a test enquiry (do not send to an old or unknown endpoint)
+
+**Live operation:** this request writes a lead and a HOT result may send a Telegram alert. Use a disposable test deployment and synthetic data only. Do not run it against production or real customer data.
 
 Replace the two placeholders (the header name must match step 4):
 
@@ -99,17 +103,29 @@ curl -i -X POST "YOUR_PRODUCTION_WEBHOOK_URL" \
 
 Expected: HTTP 200 with `"status": "accepted"`, a category, `"duplicate": false` and a `reply`. A HOT result also sends a Telegram alert. Sending the same email again returns `"duplicate": true`.
 
-## Step 10. Run the test suite (optional)
+## Offline validation in this checkout
+
+These checks do not contact services, write evidence files, or require credentials:
+
+```bash
+python3 scripts/check_docs.py
+python3 scripts/validate_artifacts.py
+PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s tests
+```
+
+## Historical Step 10. Live webhook integration tests (not a current instruction)
+
+The historical runner sends requests that can create or update records and may trigger Telegram alerts. **Do not run it against an old or unknown endpoint.** A future run requires a newly rebuilt, reviewed, disposable environment. The current checkout does not include the workflow or database artifacts needed to create that service.
 
 ```bash
 export WEBHOOK_URL="YOUR_PRODUCTION_WEBHOOK_URL"
 export PROPLEAD_HEADER="X-API-Key"
 export PROPLEAD_TOKEN="YOUR_WEBHOOK_TOKEN"
-python3 tests/proplead_tests.py labeled      # 20 London leads
-python3 tests/proplead_tests.py edge         # edge cases
+python3 proplead_tests.py labeled            # 20 London leads
+python3 proplead_tests.py edge               # edge cases
 ```
 
-Before running `labeled` again, delete earlier test leads with `database/reset_test_leads.sql`. If you do not, every lead is treated as a duplicate and the result will be wrong. The expected labels were tuned on these 20 leads, so a high score here is not an independent measure.
+The runner writes each new result to a uniquely named CSV using exclusive file creation, leaving committed historical evidence untouched. Repeated labeled runs may be treated as duplicates unless the test database is reset; reset SQL is not included in this checkout. The expected labels were tuned on these 20 leads, so a high score here is not an independent measure. No live tests were run for this update.
 
 ## Step 11. Try a second agency (optional)
 
@@ -119,9 +135,9 @@ Before running `labeled` again, delete earlier test leads with `database/reset_t
 4. Send a Manchester-style enquiry. No workflow edit is needed.
 5. To return to London, run `database/seed_london.sql` and WF-D again.
 
-## Self-hosting (not yet tested)
+## Future rebuild requirements
 
-The workflows use standard n8n nodes. Importing them into a self-hosted n8n Community Edition should work, but this has not been tested. Re-create the credentials and re-check each node after import.
+Recover or rebuild and review all four workflow exports and the SQL schema, functions, seeds, and supporting queries; configure fresh n8n, database, model-provider, and Telegram credentials; verify current provider/model behavior; inspect access policies and data handling; then run new integration and security tests on a disposable environment. Self-hosting and independent reproducibility have not been demonstrated.
 
 ## Before you publish your own copy
 

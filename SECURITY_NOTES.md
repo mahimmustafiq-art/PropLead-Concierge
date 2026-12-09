@@ -2,6 +2,8 @@
 
 This document explains how PropLead Concierge protects data and secrets, what was removed before publishing, and what is not protected. It describes a portfolio project that uses synthetic data only.
 
+**Archive status:** The n8n Cloud trial has ended, Supabase project access is unconfirmed, and no active deployment or webhook is claimed. Workflow exports and SQL implementation artifacts are absent here. The controls below describe the historical implementation and publication process; they are not a current independent audit of workflow nodes, database schema, grants, or policies. Current checkout validation can inspect only the files that are present.
+
 ## 1. Data in this project
 
 All demonstration data is synthetic: a fictional agency, invented people, `example.com` email addresses, reserved test phone numbers and invented properties. No real customer or client data was used. Do not send real personal data to a copy of this system.
@@ -17,13 +19,15 @@ All demonstration data is synthetic: a fictional agency, invented people, `examp
 | Telegram chat id | Database setting and WF-C node `Alert Config` | **Placeholder only** (`REPLACE_WITH_TELEGRAM_CHAT_ID`) |
 | Instance URL and webhook URL | Your own n8n account | No |
 
-`.env.example` contains placeholders only. The workflows do not read `.env` at runtime.
+The historical project used `.env.example` as a placeholder reference; that file is not included in this checkout. The historical workflows did not read `.env` at runtime. Workflow exports are also absent here, so these implementation details describe the historical project rather than inspectable files in this snapshot.
 
 ## 2b. What was removed from the workflow exports
 
-Credential blocks on every node, the stored chat id in WF-C, the error-workflow link, the instance id and version metadata. The workflows are exported inactive.
+The historical publication process removed credential blocks on every node, the stored chat id in WF-C, the error-workflow link, the instance id and version metadata, and exported workflows inactive. Workflow exports are not included in this checkout, so their contents and sanitization cannot be verified here.
 
-## 3. Controls implemented
+## 3. Controls historically reported as implemented
+
+The following controls were described and tested in the historical project. Their implementation cannot be independently inspected in this checkout because the workflow exports and SQL artifacts are missing. Historical evidence, where available, is summarized in [test_results.md](test_results.md).
 
 | Area | Control |
 |---|---|

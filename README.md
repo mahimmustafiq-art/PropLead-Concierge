@@ -9,6 +9,12 @@ Author: **Khalid Mostafiq Mahim**
 > - All demonstration data is **synthetic**: a fictional agency (Harbor & Pine Realty), invented leads, `example.com` email addresses and reserved test phone numbers.
 > - It was **built and tested on an n8n Cloud trial**. It is not live.
 
+> **Repository scope:** This checkout is a portfolio evidence and documentation snapshot. It does not include the n8n workflow exports or SQL implementation artifacts, so it cannot independently rebuild or reproduce the live-tested system. Historical integration results below are preserved as reported; live tests have not been rerun as part of this documentation update.
+
+## Current project status
+
+**Archived historical portfolio build.** The original n8n Cloud trial has ended. Access to the original Supabase project is unconfirmed. No active deployment or live webhook is claimed, and no request should be sent to an old or unknown webhook URL. The n8n workflow JSON exports and SQL implementation artifacts are absent from this checkout. Historical integration evidence is preserved; current offline repository validation is possible using the checks below. A future redeployment requires recovering or rebuilding those implementation artifacts, configuring fresh credentials and services, and performing new integration and security testing. Historical results are not proof of a current deployment.
+
 ---
 
 ## The problem
@@ -44,53 +50,18 @@ PropLead Concierge is an automation that receives each website enquiry, checks i
 
 ## Architecture
 
-![PropLead Concierge architecture](assets/architecture.png)
-
-Editable Mermaid version below; the PNG and SVG in `assets/` were drawn separately from the same structure.
-
-```mermaid
-flowchart TD
-  C[Client POST + header token] --> W[WF-A Webhook Header Auth]
-  W -->|bad token| R403[n8n rejects: 403]
-  W --> CFG[Load agency_config]
-  CFG --> V[Validate + normalize]
-  V -->|DB down| R503[503 + Stop And Error -> WF-C]
-  V -->|INVALID / SPAM| REJ[422 + run_log REJECTED]
-  V --> D[RPC upsert_lead_dedup]
-  D -->|duplicate| DUP[200 duplicate, 0 AI calls, run_log DUPLICATE]
-  D -->|new| PM[RPC match_properties, available only, max 3]
-  PM --> AI{injection suspected?}
-  AI -->|yes| SC
-  AI -->|no| EMB[Mistral embed query - call 1]
-  EMB -->|fail| NORAG[rag_status UNAVAILABLE]
-  EMB --> KB[RPC match_kb]
-  KB --> LLM[Groq - call 2]
-  NORAG --> LLM
-  LLM -->|fail or invalid JSON| OR[OpenRouter - call 3]
-  LLM --> SC[Hybrid score + caps + reply guard]
-  OR --> SC
-  OR -->|fail| SC
-  SC --> UPD[Update lead] --> RESP[200 accepted + reply]
-  RESP --> RT{HOT?}
-  RT -->|yes| TG[Telegram alert] --> LOG[run_log]
-  RT -->|no| LOG
-  W -. any failure .-> WFC[WF-C Error Trigger -> Telegram + error_log]
-  B[WF-B 08:00 or manual] --> DG[digest_stats + warm + stale + keep-alive -> Groq/OpenRouter summary -> Telegram]
-  K[WF-D manual] --> ING[kb_pending -> Mistral batch embed -> kb_save_embedding]
-```
-
-More detail: [docs/architecture.md](docs/architecture.md), [docs/data_contracts.md](docs/data_contracts.md), [docs/database_design.md](docs/database_design.md).
+The editable overview is [architecture.mmd](architecture.mmd); [architecture.md](architecture.md) contains the narrative. The PNG and SVG are static illustrations and are not generated from the Mermaid file.
 
 ## The four workflows
 
 | Workflow | Nodes | Purpose |
 |---|---|---|
 | WF-A Intake Pipeline | 34 | The main pipeline described above |
-| WF-B Daily Digest | 20 | Category counts, WARM list, stale leads, short AI summary, Telegram, database keep-alive (manual run verified; schedule kept inactive) |
+| WF-B Daily Digest | 20 (historically reported; export not included for verification) | Category counts, WARM list, stale leads, short AI summary, Telegram, database keep-alive (manual run verified; schedule kept inactive) |
 | WF-C Global Error Handler | 6 | Error trigger, scrubs personal data, Telegram error notice, error log |
 | WF-D KB Ingestion | 13 | Embeds only new or changed knowledge-base documents with Mistral |
 
-## Results (see [docs/test_results.md](docs/test_results.md) for the evidence and its limits)
+## Results (see [test_results.md](test_results.md) for the evidence and its limits)
 
 | Check | Result | Important caveat |
 |---|---|---|
@@ -98,12 +69,12 @@ More detail: [docs/architecture.md](docs/architecture.md), [docs/data_contracts.
 | HOT alert speed | 7 of 7 alerts recorded **1.5 to 5.9 seconds** after the lead was saved (Run 4) | Measured from database insert to the recorded Telegram success; excludes webhook authentication and delivery to a phone |
 | AI and embedding calls per new lead | **At most 3** (2 normally, 3 when Groq fails) | Duplicates and injection-flagged leads use 0 |
 | Reply safety (Run 4) | SQL audit: all 20 replies passed the reference and promise checks; 7 HOT replies were also read by hand | The audit uses the same patterns as the guard; third-person phrases such as "an agent will confirm a slot" are allowed on purpose |
-| Edge cases | Duplicate, missing email, long message, Spanish, prompt injection, no match, out of area, spam, invalid all behaved as expected | Wrong token returns 403 and malformed JSON returns 422; both come from n8n itself |
+| Edge cases | Duplicate, missing email, long message, Spanish, prompt injection, no match, out of area, spam, invalid were exercised | Wrong token returned 403 and malformed JSON returned 422 from n8n; the latter differed from the original 400 expectation |
 | Database unavailable | 503 response, Telegram error alert and error log row | Proven on an earlier version (v1.0), not re-run on v1.1 |
 | Fallback chain | Groq to OpenRouter (FALLBACK) and rules-only (UNAVAILABLE) both observed | OpenRouter free models are unstable |
 | Portability | A second agency (Manchester) worked by changing database rows only, no workflow edit | Tested on v1.0 with three leads |
 
-Evidence files: [tests/results_labeled.csv](tests/results_labeled.csv) (Run 4), [tests/results_edge.csv](tests/results_edge.csv) (v1.1), [tests/results_manchester.csv](tests/results_manchester.csv).
+Evidence files: [results_labeled.csv](results_labeled.csv) (Run 4), [results_edge.csv](results_edge.csv) (v1.1), [results_manchester.csv](results_manchester.csv). The CSVs are historical evidence, not fresh test output.
 
 ## Not included (not built, not claimed)
 
@@ -113,33 +84,33 @@ Sending replies to leads by email, SMS or WhatsApp; CRM integration; a dashboard
 
 n8n Cloud trial, Supabase Postgres with pgvector, Groq (`openai/gpt-oss-120b`), OpenRouter free router (`openrouter/free`), Mistral `mistral-embed` (1024 dimensions), Telegram Bot API. Everything ran on free tiers; free limits were not re-verified, so check current limits before relying on them.
 
-## Repository structure
+## Repository contents
 
 ```
 PropLead-Concierge/
 ├── README.md
+├── PROJECT_STATUS.md
 ├── MASTER_CASE_STUDY.md
 ├── SETUP_GUIDE.md
 ├── TROUBLESHOOTING_GUIDE.md
 ├── SECURITY_NOTES.md
-├── .env.example
-├── workflows/        WF-A, WF-B, WF-C, WF-D (credentials removed)
-├── database/         schema.sql, seed_london.sql, seed_manchester.sql and helper SQL
-├── tests/            test runner, labeled leads, results CSVs
-├── docs/             architecture, data contracts, database design, test plan and results,
-│                     fixing note, cost estimate, credentials checklist, screenshots/
-└── assets/           architecture diagram (PNG, SVG, Mermaid source), social preview, case study PDF
+├── architecture.md / architecture.mmd / architecture.png / architecture.svg
+├── data_contracts.md / database_design.md / test_plan.md / test_results.md
+├── proplead_tests.py / labeled_leads_london.json / historical results_*.csv
+├── scripts/ (offline documentation and artifact validators)
+├── tests/ (offline automated tests)
+└── other project notes and historical portfolio assets
 ```
 
-## Quick start
+The n8n workflow exports, SQL schema/functions/seeds, `.env.example`, and `database/` implementation directory are **not included** in this checkout. The `tests/` directory contains offline repository tests; these do not reproduce the historical n8n and Supabase integrations. Setup instructions describe the historical project and require those implementation artifacts separately; they are not a turnkey rebuild procedure for this repository.
 
-Full steps are in [SETUP_GUIDE.md](SETUP_GUIDE.md). In short:
+## Inspect and validate this archive
 
-1. Create a free Supabase project and run `database/schema.sql` then `database/seed_london.sql`.
-2. Create the n8n credentials listed in `.env.example` and `docs/credentials_checklist.md`.
-3. Import the four files from `workflows/`, bind the credentials, set the error workflow to WF-C.
-4. Run WF-D once to embed the knowledge base, then publish WF-A and WF-C.
-5. Send a test enquiry with the example in the setup guide, or run `python3 tests/proplead_tests.py labeled`.
+This checkout is not a runnable deployment package. To inspect and validate the committed portfolio artifacts locally:
+
+- Read the archived setup reference and system notes in [SETUP_GUIDE.md](SETUP_GUIDE.md) and [architecture.md](architecture.md).
+- Run `PYTHONDONTWRITEBYTECODE=1 python3 scripts/check_docs.py`, `PYTHONDONTWRITEBYTECODE=1 python3 scripts/validate_artifacts.py`, and `PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s tests -v` for offline checks without creating Python bytecode caches. These checks do not reproduce the historical integrations.
+- Do not use the historical webhook test runner without first rebuilding and verifying a disposable deployment and reviewing the archived setup guide.
 
 ## Demo video
 
@@ -147,7 +118,7 @@ Demo video link: https://youtu.be/-UA4sExxeng?si=qHDeKfLeqlMsOoo9
 
 ## Screenshots
 
-One genuine screenshot is included: [Telegram daily digest and error alert](docs/screenshots/telegram_daily_digest_and_error_alert.png) (phone screenshot of the bot chat). More real screenshots will be added after they are captured. The full write-up is in [assets/PropLead_Concierge_Case_Study.pdf](assets/PropLead_Concierge_Case_Study.pdf).
+One genuine screenshot is included: [Telegram daily digest and error alert](telegram_daily_digest_and_error_alert.png) (phone screenshot of the bot chat). The full write-up is in [PropLead_Concierge_Case_Study.pdf](PropLead_Concierge_Case_Study.pdf).
 
 ## Security
 
@@ -155,15 +126,15 @@ No keys, tokens, chat ids or instance URLs are stored in this repository. See [S
 
 ## Known limitations
 
-English-only timeline rules. The reply guard blocks invented facts and first-person viewing promises but cannot catch every possible phrasing. Two database steps continue on error without a dedicated alert. The digest runs at a fixed 08:00 instead of reading the configured hour. One agency is active at a time. Rejections for a wrong token or malformed JSON happen inside n8n and are not written to the run log. There is no rate limit and no daily cap on AI calls. Free-tier AI providers may change, throttle or retain prompts. Full list: [MASTER_CASE_STUDY.md](MASTER_CASE_STUDY.md) and [docs/test_results.md](docs/test_results.md).
+English-only timeline rules. The reply guard blocks invented facts and first-person viewing promises but cannot catch every possible phrasing. Two database steps continue on error without a dedicated alert. The digest runs at a fixed 08:00 instead of reading the configured hour. One agency is active at a time. Rejections for a wrong token or malformed JSON happen inside n8n and are not written to the run log. There is no rate limit and no daily cap on AI calls. Free-tier AI providers may change, throttle or retain prompts. Full list: [MASTER_CASE_STUDY.md](MASTER_CASE_STUDY.md) and [test_results.md](test_results.md).
 
 ## Troubleshooting
 
 See [TROUBLESHOOTING_GUIDE.md](TROUBLESHOOTING_GUIDE.md).
 
-## Production path
+## Historical evidence and its limits
 
-Import the four JSON files into a self-hosted n8n Community Edition and keep Supabase (or any Postgres with pgvector). Self-hosting has not been tested yet. Paid LLM capacity may be needed for reliability.
+The November 2026 live integration runs, deviations, untested scenarios, and version caveats are documented in [test_results.md](test_results.md). The final London labeled runs scored 20/20 after scoring caps were tuned against the same 20 leads; this is not independent holdout validation. E09 and E10 were tested on v1.0 and were not rerun on v1.1. Malformed JSON returned 422 instead of the expected 400, and wrong or missing webhook tokens returned 403 instead of the expected 401. Telegram unavailability, Mistral failure, the WF-B no-activity template path, and the WF-B scheduled trigger were not tested. These are historical results, not newly run checks.
 
 ## License
 

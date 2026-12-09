@@ -13,7 +13,7 @@
   "source": "string, optional"
 }
 ```
-Rules: need name + message + at least one valid contact (email or phone). Email lowercase/trimmed/regex. Phone: strip spaces/dashes/brackets, keep leading +, 7-15 digits. Spam indicators: link count > 2, repeated characters, known spam phrases, all-caps ratio. Malformed JSON -> 400.
+Rules: need name + message + at least one valid contact (email or phone). Email lowercase/trimmed/regex. Phone: strip spaces/dashes/brackets, keep leading +, 7-15 digits. Spam indicators: link count > 2, repeated characters, known spam phrases, all-caps ratio. **Observed malformed JSON response: HTTP 422**, rejected by n8n before the workflow. The earlier 400 expectation was not the observed behavior.
 
 ## 2. Webhook responses
 | Case | HTTP | Body |
